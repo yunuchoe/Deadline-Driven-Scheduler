@@ -258,14 +258,14 @@ void delete_dd_task(uint32_t task_id) {
 }
 
 dd_task_list* get_active_dd_task_list(void) {
-//printf("dd task list\n");
-dds_message msg = { .type = GET_ACTIVE };
-xQueueSend(msg_queue, &msg, portMAX_DELAY);
-dd_task_list* list;
-xQueueReceive(active_list_queue, &list, portMAX_DELAY);
-//int count = count_tasks(list);
-//printf("Active: %d\n", count);
-return list;
+    //printf("dd task list\n");
+    dds_message msg = { .type = GET_ACTIVE };
+    xQueueSend(msg_queue, &msg, portMAX_DELAY);
+    dd_task_list* list;
+    xQueueReceive(active_list_queue, &list, portMAX_DELAY);
+    //int count = count_tasks(list);
+    //printf("Active: %d\n", count);
+    return list;
 }
 
 dd_task_list* get_completed_dd_task_list(void) {
@@ -273,8 +273,8 @@ dd_task_list* get_completed_dd_task_list(void) {
     xQueueSend(msg_queue, &msg, portMAX_DELAY);
     dd_task_list* list;
     xQueueReceive(completed_list_queue, &list, portMAX_DELAY);
-//int count = count_tasks(list);
-//printf("Completed: %d\n", count);
+    //int count = count_tasks(list);
+    //printf("Completed: %d\n", count);
     return list;
 }
 
@@ -283,15 +283,15 @@ dd_task_list* get_overdue_dd_task_list(void) {
     xQueueSend(msg_queue, &msg, portMAX_DELAY);
     dd_task_list* list;
     xQueueReceive(overdue_list_queue, &list, portMAX_DELAY);
-//int count = count_tasks(list);
-//printf("overdue: %d\n", count);
+    //int count = count_tasks(list);
+    //printf("overdue: %d\n", count);
     return list;
 }
 
 
 /* ===== Dummy User Task Example ===== */
 void user_task1(void *pvParameters) {
-//printf("user task 1\n");
+    //printf("user task 1\n");
     uint32_t task_id = id1;
     vTaskDelay(T1_EXECUTION);  // Simulate workload
     delete_dd_task(task_id);
@@ -299,7 +299,7 @@ void user_task1(void *pvParameters) {
 }
 
 void user_task2(void *pvParameters) {
-//printf("user task 2\n");
+    //printf("user task 2\n");
     uint32_t task_id = id2;
     vTaskDelay(T2_EXECUTION);
     delete_dd_task(task_id);
@@ -307,7 +307,7 @@ void user_task2(void *pvParameters) {
 }
 
 void user_task3(void *pvParameters) {
-//printf("user task 3\n");
+    //printf("user task 3\n");
     uint32_t task_id = id3;
     vTaskDelay(T3_EXECUTION);
     delete_dd_task(task_id);
@@ -317,36 +317,36 @@ void user_task3(void *pvParameters) {
 /* ===== Task Generator Example ===== */
 
 void task_generator1(void *pvParameters) {
-//printf("task gen 1");
-static uint32_t id1 = 1001;
-while (1) {
-printf("%d \t\t Task 1 released\t %d\n", event_id++, (int)xTaskGetTickCount());
-create_dd_task(user_task1_handle, PERIODIC, id1++, (int)xTaskGetTickCount());
-}
+    //printf("task gen 1");
+    static uint32_t id1 = 1001;
+    while (1) {
+        printf("%d \t\t Task 1 released\t %d\n", event_id++, (int)xTaskGetTickCount());
+        create_dd_task(user_task1_handle, PERIODIC, id1++, (int)xTaskGetTickCount());
+    }
 }
 
 void task_generator2(void *pvParameters) {
-//printf("task gen 2");
-static uint32_t id2 = 2001;
-while (1) {
-printf("%d \t\t Task 2 released\t %d\n", event_id++, (int)xTaskGetTickCount());
-create_dd_task(user_task2_handle, PERIODIC, id2++, (int)xTaskGetTickCount());
-}
+    //printf("task gen 2");
+    static uint32_t id2 = 2001;
+    while (1) {
+        printf("%d \t\t Task 2 released\t %d\n", event_id++, (int)xTaskGetTickCount());
+        create_dd_task(user_task2_handle, PERIODIC, id2++, (int)xTaskGetTickCount());
+    }
 }
 
 void task_generator3(void *pvParameters) {
-//printf("task gen 3");
-static uint32_t id3 = 3001;
-while (1) {
-printf("%d \t\t Task 3 released\t %d\n", event_id++, (int)xTaskGetTickCount());
-create_dd_task(user_task3_handle, PERIODIC, id3++, (int)xTaskGetTickCount());
-}
+    //printf("task gen 3");
+    static uint32_t id3 = 3001;
+    while (1) {
+        printf("%d \t\t Task 3 released\t %d\n", event_id++, (int)xTaskGetTickCount());
+        create_dd_task(user_task3_handle, PERIODIC, id3++, (int)xTaskGetTickCount());
+    }
 }
 
 
 /* ===== Monitor Task ===== */
 void monitor_task(void *pvParameters ) {
-//printf("monitor task\n");
+    //printf("monitor task\n");
     while (1) {
         dd_task_list* active_list = get_active_dd_task_list();
         dd_task_list* completed_list = get_completed_dd_task_list();
@@ -367,29 +367,28 @@ void monitor_task(void *pvParameters ) {
 }
 
 void task1_timer_handle(xTimerHandle xTimer) {
-//printf("task 1 timer");
+    //printf("task 1 timer");
     vTaskResume(task_generator1_handle);
 }
 
 void task2_timer_handle(xTimerHandle xTimer) {
-//printf("task 2 timer");
+    //printf("task 2 timer");
     vTaskResume(task_generator2_handle);
 }
 
 void task3_timer_handle(xTimerHandle xTimer) {
-//printf("task 3 timer");
+    //printf("task 3 timer");
     vTaskResume(task_generator3_handle);
 }
 
 void monitor_timer_handle(xTimerHandle xTimer) {
-//printf("monitor timer");
+    //printf("monitor timer");
     vTaskResume(monitor_handle);
 }
 
 
 /* ===== Main ===== */
 int main(void) {
-
 // creates queues
     createQueue = xQueueCreate(10, sizeof(dds_message));
     completeQueue = xQueueCreate(10, sizeof(dds_message));
@@ -397,7 +396,6 @@ int main(void) {
     completed_list_queue = xQueueCreate(1, sizeof(dd_task_list **));
     overdue_list_queue = xQueueCreate(1, sizeof(dd_task_list **));
     msg_queue = xQueueCreate(10, sizeof(dds_message));
-
 
     xTaskCreate(dd_scheduler_task, "DDS", configMINIMAL_STACK_SIZE, NULL, PRIORITY_DDS, &dd_scheduler_handle);
 
@@ -439,7 +437,6 @@ int main(void) {
     xTimerStart(user3_timer, 0);
 
     vTaskStartScheduler();
-
 }
 
 /*-----------------------------------------------------------*/
